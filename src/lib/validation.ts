@@ -69,3 +69,5 @@ export const compareSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("resume-vs-jobs"), resumeId: idSchema, jobIds: z.array(idSchema).min(1).max(6) }),
   z.object({ mode: z.literal("resumes-vs-job"), jobId: idSchema, resumeIds: z.array(idSchema).min(1).max(6) }),
 ]);
+
+export const builderInputSchema = z.object({ track: trackSchema, baseResumeId: idSchema.nullable() });
