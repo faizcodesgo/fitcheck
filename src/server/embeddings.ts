@@ -47,6 +47,8 @@ export async function nearestLines(jobId: string, resumeId: string): Promise<Nea
     CROSS JOIN LATERAL (
       SELECT ch.text, ch.embedding FROM "ResumeChunk" ch
       WHERE ch."resumeId" = ${resumeId} AND ch.embedding IS NOT NULL
+        -- A responsibility is evidenced by work you did, not by a list of skill names.
+        AND (r.kind <> 'RESPONSIBILITY' OR ch.section IN ('EXPERIENCE', 'PROJECTS', 'ACHIEVEMENTS', 'SUMMARY', 'OTHER'))
       ORDER BY ch.embedding <=> r.embedding
       LIMIT 1
     ) c

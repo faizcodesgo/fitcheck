@@ -10,6 +10,8 @@ import { ensureEmbeddings, missingEmbeddings, nearestLines } from "./embeddings"
 import { HttpError } from "./errors";
 import { track } from "./usage";
 
+const WORK_SECTIONS = new Set(["EXPERIENCE", "PROJECTS", "ACHIEVEMENTS", "SUMMARY", "OTHER"]);
+
 async function semanticFor(jobId: string, resumeId: string, job: ExtractedJob, parsed: ParsedResume): Promise<SemanticInput> {
   const [chunksMissing, reqsMissing] = await Promise.all([missingEmbeddings("ResumeChunk", { resumeId }), missingEmbeddings("JobRequirement", { jobId })]);
   const ok = (await ensureEmbeddings("ResumeChunk", chunksMissing)) && (await ensureEmbeddings("JobRequirement", reqsMissing));
@@ -29,12 +31,15 @@ async function semanticFor(jobId: string, resumeId: string, job: ExtractedJob, p
     };
   }
 
-  const lines = resumeChunks(parsed).map((c) => c.text);
+  const chunks = resumeChunks(parsed);
+  const lines = chunks.map((c) => c.text);
+  // Same rule as the SQL path: responsibilities are evidenced by work lines, not skill lists.
+  const workLines = chunks.filter((c) => WORK_SECTIONS.has(c.section)).map((c) => c.text);
   return {
     method: "word-overlap",
     must: job.mustHave.map((s) => wordOverlapBest(skillQueryText(s.label, s.key), lines)),
     nice: job.niceToHave.map((s) => wordOverlapBest(skillQueryText(s.label, s.key), lines)),
-    responsibilities: job.responsibilities.map((r) => wordOverlapBest(r, lines)),
+    responsibilities: job.responsibilities.map((r) => wordOverlapBest(r, workLines)),
   };
 }
 

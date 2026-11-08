@@ -87,7 +87,7 @@ function contactCheck(parsed: ParsedResume): AtsCheck {
 
 function fileCheck(file: FileFacts): AtsCheck {
   if (file.kind === "GENERATED") return check("file", "File format", "pass", "Built by FitCheck as a text PDF.");
-  const kb = Math.round(file.bytes / 1024);
+  const kb = Math.max(1, Math.round(file.bytes / 1024));
   const issues: string[] = [];
   if (file.pages && file.pages > 2) issues.push(`${file.pages} pages (students should stay at 1)`);
   else if (file.pages === 2) issues.push("2 pages; one page is the norm for internships and placements");
