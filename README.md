@@ -2,7 +2,9 @@
 
 Checks your resume against a job description, shows exactly why it scored what it did, and helps you fix it without making anything up.
 
-**Live demo:** TODO: add the Vercel link after deploying.
+**Interactive preview:** https://devkeerthi-code.github.io/fitcheck/ (static walkthrough of every screen with demo data; GitHub Pages can't run the server, database or AI)
+
+**Live app:** TODO: add the Vercel link after deploying.
 
 ![FitCheck match report](docs/report.png)
 <!-- TODO: screenshots. Save docs/report.png, docs/builder.png, docs/openings.png, docs/mobile.png (see "Screenshots" below). -->

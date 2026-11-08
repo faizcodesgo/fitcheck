@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitCheck — interactive preview</title>
+<meta name="description" content="Design preview for FitCheck, a resume-to-job-description matcher for Indian college students. All content is demo data.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B1A17'/%3E%3Cpath d='M8 17l5 5L24 9' fill='none' stroke='%23FF6B4A' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="brand" href="#landing" aria-label="FitCheck home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 17l5 5L24 9"/></svg>
+      <span class="brand-word">FitCheck</span>
+    </a>
+    <a class="preview-badge" href="https://github.com/Devkeerthi-code/fitcheck">Interactive preview · demo data · source on GitHub</a>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Theme: follows system. Click to change.">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></svg>
+      <span id="themeLabel">Auto</span>
+    </button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Preview screens">
+    <button role="tab" id="t-landing" aria-controls="landing" aria-selected="true"><span class="tab-n">a</span>Sign in</button>
+    <button role="tab" id="t-dashboard" aria-controls="dashboard" aria-selected="false" tabindex="-1"><span class="tab-n">b</span>Dashboard</button>
+    <button role="tab" id="t-profiles" aria-controls="profiles" aria-selected="false" tabindex="-1"><span class="tab-n">c</span>Profiles</button>
+    <button role="tab" id="t-builder" aria-controls="builder" aria-selected="false" tabindex="-1"><span class="tab-n">d</span>Resume builder</button>
+    <button role="tab" id="t-new" aria-controls="new" aria-selected="false" tabindex="-1"><span class="tab-n">e</span>New match</button>
+    <button role="tab" id="t-report" aria-controls="report" aria-selected="false" tabindex="-1"><span class="tab-n">f</span>Match report</button>
+    <button role="tab" id="t-bullets" aria-controls="bullets" aria-selected="false" tabindex="-1"><span class="tab-n">g</span>Bullets</button>
+    <button role="tab" id="t-openings" aria-controls="openings" aria-selected="false" tabindex="-1"><span class="tab-n">h</span>Openings</button>
+    <button role="tab" id="t-tracker" aria-controls="tracker" aria-selected="false" tabindex="-1"><span class="tab-n">i</span>Tracker</button>
+    <button role="tab" id="t-compare" aria-controls="compare" aria-selected="false" tabindex="-1"><span class="tab-n">j</span>Compare</button>
+    <button role="tab" id="t-tokens" aria-controls="tokens" aria-selected="false" tabindex="-1"><span class="tab-n">k</span>Tokens</button>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ (a) LANDING / SIGN IN ============ -->
+<section class="panel" id="landing" role="tabpanel" aria-labelledby="t-landing">
+  <div class="landing">
+    <div class="landing-copy">
+      <p class="eyebrow">For internship and placement season</p>
+      <h1 class="display">Your resume, marked up against the job you actually want.</h1>
+      <p class="lede">Paste a job description. FitCheck shows the skills it expects, which ones your resume already proves, and how to phrase the rest. Every number comes with the maths behind it.</p>
+      <ol class="promises">
+        <li><span class="mono">01</span><div><strong>A score you can audit.</strong> Four parts, each with its weight and formula. No magic number.</div></li>
+        <li><span class="mono">02</span><div><strong>Missing must-haves, flagged before the ATS filters you.</strong></div></li>
+        <li><span class="mono">03</span><div><strong>Rewrites that never make things up.</strong> Where a number is needed, you fill in the real one.</div></li>
+      </ol>
+    </div>
+
+    <form class="card auth" id="authForm" novalidate aria-labelledby="authTitle">
+      <div class="seg" role="radiogroup" aria-label="Account">
+        <button type="button" role="radio" aria-checked="true" data-mode="signin">Sign in</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="signup">Create account</button>
+      </div>
+      <h2 class="h3" id="authTitle">Sign in to your resumes</h2>
+      <div class="field">
+        <label for="email">College or personal email</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="ananya.rao@demo.edu.in" aria-describedby="emailErr" required>
+        <p class="err" id="emailErr" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="pw">Password <span class="hint">at least 8 characters</span></label>
+        <div class="pw-wrap">
+          <input id="pw" name="password" type="password" autocomplete="current-password" aria-describedby="pwErr" required minlength="8">
+          <button type="button" class="pw-toggle" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+        <p class="err" id="pwErr" role="alert"></p>
+      </div>
+      <p class="form-err" id="authErr" role="alert" hidden></p>
+      <button class="btn btn-block" type="submit" id="authSubmit"><span class="btn-label">Sign in</span></button>
+      <p class="fine">Your resumes are private to your account. Delete everything any time from Settings.</p>
+    </form>
+
+    <figure class="hero-paper" id="heroPaper" aria-label="Example: a demo resume marked up against a job description">
+      <div class="paper sheet" id="heroSheet">
+        <div class="sheet-head">
+          <div>
+            <p class="sheet-name">Ananya Rao <span class="demo-tag">demo</span></p>
+            <p class="sheet-sub">B.Tech CSE, Demo Institute of Technology · 2027</p>
+          </div>
+          <div class="stamp" aria-hidden="true"><span class="mono">68</span><small>fit</small>
+            <svg viewBox="0 0 100 100" class="ink-draw" style="--d:1s"><path pathLength="1" d="M50 6c26 0 44 18 44 43S75 94 49 94 6 76 6 50 25 5 52 7"/></svg>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <p class="sheet-h">My Work <span class="pen-note inline">rename: Experience</span></p>
+          <ul class="sheet-list">
+            <li><span class="mk-circle">Node.js<svg viewBox="0 0 100 40" preserveAspectRatio="none" class="ink-draw" style="--d:0.40s"><path pathLength="1" d="M8 22C8 8 40 4 62 5s34 6 32 17-30 15-52 14S4 31 9 15"/></svg></span> backend for the fest registration portal</li>
+            <li><span class="mk-under">Built backend endpoints<svg viewBox="0 0 200 10" preserveAspectRatio="none" class="ink-draw" style="--d:0.65s"><path pathLength="1" d="M2 6c20-4 40 3 60 0s40-3 60 0 40 2 76-1"/></svg></span> used by 3 teammates</li>
+            <li>Made the database faster <span class="mk-caret" aria-hidden="true">^</span><span class="pen-note inline">by how much?</span></li>
+          </ul>
+          <p class="sheet-h">Skills</p>
+          <p class="sheet-skills"><span class="mk-circle">PostgreSQL<svg viewBox="0 0 100 40" preserveAspectRatio="none" class="ink-draw" style="--d:0.90s"><path pathLength="1" d="M8 22C8 8 40 4 62 5s34 6 32 17-30 15-52 14S4 31 9 15"/></svg></span>, Git, TypeScript, React <span class="mk-caret" aria-hidden="true">^</span><span class="pen-note inline">Docker? (must-have)</span></p>
+        </div>
+        <aside class="sheet-margin" aria-hidden="true">
+          <p class="pen-note n1">= "REST APIs" in JD<br><span class="mono">0.81 similar</span></p>
+        </aside>
+      </div>
+      <figcaption class="cap">Demo resume. Circled: matched. Caret: missing. Notes say why.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ (b) DASHBOARD ============ -->
+<section class="panel" id="dashboard" role="tabpanel" aria-labelledby="t-dashboard" hidden>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Ananya Rao <span class="demo-tag">demo</span></p>
+      <h1 class="h1">Your resumes</h1>
+    </div>
+    <div class="head-actions">
+      <label class="switch"><input type="checkbox" id="emptyToggle"><span class="switch-ui" aria-hidden="true"></span>Show empty state</label>
+      <button class="btn" type="button" data-goto="new">New match</button>
+    </div>
+  </div>
+
+  <div id="dashFull">
+    <div class="dash-grid">
+      <section aria-labelledby="versionsH" class="dash-col">
+        <div class="sec-head"><h2 class="h3" id="versionsH">Versions</h2><span class="count mono">3</span></div>
+        <ul class="versions" id="versions">
+          <li class="version paper">
+            <div class="v-top"><span class="v-name">Backend v3</span><span class="pill">Latest</span></div>
+            <p class="v-meta">Updated 3 Nov · <span class="mono">5/5</span> sections parsed</p>
+            <div class="v-foot"><span>Used in <span class="mono">4</span> matches</span><span class="v-best">Best <span class="mono">74</span></span></div>
+          </li>
+          <li class="version paper">
+            <div class="v-top"><span class="v-name">Frontend v2</span></div>
+            <p class="v-meta">Updated 21 Oct · <span class="mono">5/5</span> sections parsed</p>
+            <div class="v-foot"><span>Used in <span class="mono">2</span> matches</span><span class="v-best">Best <span class="mono">81</span></span></div>
+          </li>
+          <li class="version paper">
+            <div class="v-top"><span class="v-name">General v1</span></div>
+            <p class="v-meta">Updated 2 Sep · <span class="mono pen-text">4/5</span> sections parsed</p>
+            <div class="v-foot"><span>Used in <span class="mono">1</span> match</span><span class="v-best">Best <span class="mono">52</span></span></div>
+          </li>
+        </ul>
+        <button class="btn btn-ghost btn-block" type="button" data-goto="new">Upload another version</button>
+      </section>
+
+      <section aria-labelledby="recentH" class="dash-col wide">
+        <div class="sec-head"><h2 class="h3" id="recentH">Recent matches</h2><a class="link" href="#tracker" data-goto="tracker">Open tracker</a></div>
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="sr-only">Recent matches between your resumes and job descriptions (demo)</caption>
+            <thead><tr><th scope="col">Company · role</th><th scope="col">Resume</th><th scope="col" class="num">Fit</th><th scope="col">Top gap</th></tr></thead>
+            <tbody>
+              <tr data-goto="report" tabindex="0"><td><strong>Ledgerline</strong> <span class="demo-tag">demo</span><br><span class="sub">Backend Developer Intern</span></td><td>Backend v3</td><td class="num"><span class="score-cell"><span class="mono">68</span><span class="mini-bar"><i style="--w:68%"></i></span></span></td><td><span class="gap">Docker</span></td></tr>
+              <tr><td><strong>Saffron Freight</strong> <span class="demo-tag">demo</span><br><span class="sub">SDE Intern</span></td><td>Backend v3</td><td class="num"><span class="score-cell"><span class="mono">74</span><span class="mini-bar"><i style="--w:74%"></i></span></span></td><td><span class="gap">AWS</span></td></tr>
+              <tr><td><strong>Kiranlink</strong> <span class="demo-tag">demo</span><br><span class="sub">Frontend Intern</span></td><td>Frontend v2</td><td class="num"><span class="score-cell"><span class="mono">81</span><span class="mini-bar"><i style="--w:81%"></i></span></span></td><td><span class="none">None</span></td></tr>
+              <tr><td><strong>Tarang Health</strong> <span class="demo-tag">demo</span><br><span class="sub">Data Analyst Intern</span></td><td>General v1</td><td class="num"><span class="score-cell"><span class="mono">41</span><span class="mini-bar"><i style="--w:41%"></i></span></span></td><td><span class="gap">Excel, Power BI</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="dashEmpty" class="empty card" hidden>
+    <svg class="empty-art" viewBox="0 0 220 160" aria-hidden="true">
+      <rect class="ea-paper" x="50" y="14" width="120" height="140" rx="4"/>
+      <path class="ea-line" d="M70 44h80M70 60h64M70 76h72M70 100h52M70 116h76"/>
+      <path class="ea-pen ink-draw" pathLength="1" d="M60 132c18-6 30 8 46 2s24-14 40-6 16 10 28 4"/>
+      <path class="ea-caret ink-draw" pathLength="1" d="M150 56l8-14 8 14"/>
+    </svg>
+    <h2 class="h2">Nothing to mark up yet</h2>
+    <p class="muted">Upload the resume you'd send today. PDF or DOCX, one page is fine. We'll split it into Education, Experience, Projects and Skills so you can check we read it right.</p>
+    <div class="row-gap">
+      <button class="btn" type="button" data-goto="new">Upload a resume</button>
+      <button class="btn btn-ghost" type="button" id="loadDemo">Try with a demo resume</button>
+    </div>
+  </div>
+
+  <section class="next" aria-labelledby="nextH">
+    <h2 class="sr-only" id="nextH">Next steps</h2>
+    <button class="next-card card" type="button" data-goto="profiles"><span class="mono next-n">01</span><span><strong>Connect profiles</strong><span class="muted">GitHub, LeetCode, Codeforces, portfolio, LinkedIn PDF</span></span><span class="next-meta mono">2 of 5 linked</span></button>
+    <button class="next-card card" type="button" data-goto="builder"><span class="mono next-n">02</span><span><strong>Build for a track</strong><span class="muted">Product, service, VLSI, PSU… each reads resumes differently</span></span><span class="next-meta mono">Product</span></button>
+    <button class="next-card card" type="button" data-goto="openings"><span class="mono next-n">03</span><span><strong>Find openings</strong><span class="muted">Live roles that fit your track, checked before shown</span></span><span class="next-meta mono pen-text">6 new</span></button>
+  </section>
+
+  <section class="card settings" aria-labelledby="privH">
+    <div>
+      <p class="eyebrow">Settings · Privacy</p>
+      <h2 class="h3" id="privH">Your data</h2>
+      <p class="muted">Resumes are visible only to you. We count anonymous actions (like "match created") to know the app is useful. Never resume content.</p>
+    </div>
+    <button class="btn btn-pen" type="button" id="deleteBtn">Delete my data</button>
+  </section>
+
+  <dialog class="dialog card" id="deleteDialog" aria-labelledby="delH">
+    <form method="dialog" id="deleteForm">
+      <h2 class="h3" id="delH">Delete everything?</h2>
+      <p class="muted">This removes your account, 3 resume versions, 4 matches and your tracker. It can't be undone.</p>
+      <div class="field">
+        <label for="delConfirm">Type <code>delete</code> to confirm</label>
+        <input id="delConfirm" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row-gap end">
+        <button class="btn btn-ghost" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="btn btn-pen" type="button" id="delGo" disabled>Delete my data</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+
+<!-- ============ NEW MATCH ============ -->
+<section class="panel" id="new" role="tabpanel" aria-labelledby="t-new" hidden>
+  <div class="page-head">
+    <div><p class="eyebrow">New match</p><h1 class="h1">Resume + job description</h1></div>
+    <label class="switch"><input type="checkbox" id="failToggle"><span class="switch-ui" aria-hidden="true"></span>Simulate a failure</label>
+  </div>
+  <ol class="steps" aria-label="Progress">
+    <li class="is-on" id="st1"><span class="mono">1</span>Resume</li>
+    <li id="st2"><span class="mono">2</span>Job description</li>
+    <li id="st3"><span class="mono">3</span>Report</li>
+  </ol>
+
+  <form id="matchForm" class="new-grid" novalidate>
+    <div class="card pad">
+      <h2 class="h3">1 · Your resume</h2>
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="sr-only" aria-describedby="fileHelp fileErr">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h14l10 10v26H14z"/><path d="M28 6v10h10"/><path d="M26 34V22m-5 5 5-5 5 5"/></svg>
+        <span class="drop-title" id="dropTitle">Drop your resume here, or <u>choose a file</u></span>
+        <span class="drop-sub" id="fileHelp">PDF or DOCX, up to 5 MB. Text-based files work best.</span>
+      </label>
+      <p class="err" id="fileErr" role="alert"></p>
+      <button type="button" class="link small" id="useDemoResume">Use the demo resume (Ananya Rao, demo)</button>
+    </div>
+
+    <div class="card pad">
+      <h2 class="h3">2 · Job description</h2>
+      <div class="field">
+        <label for="jd">Paste the full JD, including responsibilities and requirements</label>
+        <textarea id="jd" rows="8" aria-describedby="jdCount jdErr" placeholder="e.g. We're hiring a Backend Developer Intern to design and maintain REST APIs…"></textarea>
+        <div class="field-foot"><p class="err" id="jdErr" role="alert"></p><span class="mono small muted" id="jdCount">0 / 200 min</span></div>
+      </div>
+      <button type="button" class="link small" id="useDemoJD">Paste the demo JD (Ledgerline, demo)</button>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn btn-lg" type="submit" id="analyse"><span class="btn-label">Read both and match</span></button>
+      <p class="muted small">Takes about 5 seconds. Nothing is shared with the company.</p>
+    </div>
+  </form>
+
+  <div id="parseOut" class="parse-out" aria-live="polite"></div>
+
+  <template id="tplSkeleton">
+    <div class="out-grid" aria-busy="true" aria-label="Reading your files">
+      <div class="card pad"><div class="sk sk-h"></div><div class="sk sk-l w80"></div><div class="sk sk-l w60"></div><div class="sk sk-h mt"></div><div class="sk sk-l w90"></div><div class="sk sk-l w70"></div><div class="sk sk-h mt"></div><div class="sk-chips"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+      <div class="card pad"><div class="sk sk-h"></div><div class="sk-chips"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><div class="sk sk-h mt"></div><div class="sk sk-l w70"></div><div class="sk sk-l w80"></div><div class="sk sk-l w50"></div></div>
+      <p class="sk-status mono small" id="skStatus">Reading resume…</p>
+    </div>
+  </template>
+
+  <template id="tplError">
+    <div class="card pad error-card" role="alert">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M20 11v11M20 28v1"/></svg>
+      <div>
+        <h3 class="h3">We couldn't read that resume</h3>
+        <p class="muted">The PDF looks like a scanned image, so there's no text to match. Export it again from Word or Google Docs as PDF, or upload the DOCX. Your job description is still here.</p>
+        <div class="row-gap"><button class="btn" type="button" data-retry>Try again</button><button class="btn btn-ghost" type="button" data-goto="dashboard">Back to resumes</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tplParsed">
+    <div class="out-grid">
+      <div class="card pad">
+        <div class="sec-head"><h3 class="h3">What we read from your resume</h3><span class="pill">Check this</span></div>
+        <dl class="parsed">
+          <div><dt>Education</dt><dd>B.Tech Computer Science, Demo Institute of Technology, 2023–2027 · CGPA 8.4</dd></div>
+          <div class="warn-row"><dt>Experience <span class="pen-text small">found under "My Work"</span></dt><dd>Backend intern, Demo Startup (Jun–Aug 2025) · 3 bullets</dd></div>
+          <div><dt>Projects</dt><dd>Fest registration portal · Attendance tracker (Python, Flask, SQLite)</dd></div>
+          <div><dt>Skills</dt><dd class="chips"><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">PostgreSQL</span><span class="chip">SQL</span><span class="chip">Git</span><span class="chip">TypeScript</span><span class="chip">Linux</span><span class="chip">React</span><span class="chip">Python</span><span class="chip">Redis</span><span class="chip">GitHub Actions</span></dd></div>
+        </dl>
+      </div>
+      <div class="card pad">
+        <div class="sec-head"><h3 class="h3">What the JD asks for</h3><span class="mono small muted">Ledgerline · demo</span></div>
+        <dl class="parsed">
+          <div><dt>Must-have <span class="mono small muted">10</span></dt><dd class="chips"><span class="chip">Node.js</span><span class="chip">REST APIs</span><span class="chip">PostgreSQL</span><span class="chip">SQL</span><span class="chip">Git</span><span class="chip">TypeScript</span><span class="chip">Linux</span><span class="chip">Docker</span><span class="chip">Unit testing</span><span class="chip">AWS</span></dd></div>
+          <div><dt>Nice-to-have <span class="mono small muted">5</span></dt><dd class="chips"><span class="chip ghost">Redis</span><span class="chip ghost">CI/CD</span><span class="chip ghost">Kafka</span><span class="chip ghost">GraphQL</span><span class="chip ghost">System design</span></dd></div>
+          <div><dt>Level</dt><dd>Fresher · 0–1 year · final or pre-final year students</dd></div>
+          <div><dt>Responsibilities</dt><dd><ul class="plain"><li>Design and maintain REST APIs</li><li>Write unit tests</li><li>Work with relational databases</li><li>Use version control in a team</li><li>Deploy services to the cloud</li></ul></dd></div>
+        </dl>
+      </div>
+      <div class="submit-row"><button class="btn btn-lg" type="button" data-goto="report">Open match report</button><p class="muted small">Wrong section? You can fix it in the report.</p></div>
+    </div>
+  </template>
+</section>
+
+<!-- ============ MATCH REPORT ============ -->
+<section class="panel" id="report" role="tabpanel" aria-labelledby="t-report" hidden>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Backend v3 → Ledgerline <span class="demo-tag">demo</span></p>
+      <h1 class="h1">Backend Developer Intern</h1>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-ghost" type="button" id="replay">Replay score</button>
+      <button class="btn" type="button" data-goto="bullets">Improve bullets</button>
+    </div>
+  </div>
+
+  <div class="report-top">
+    <div class="card pad gauge-card">
+      <div class="gauge-wrap">
+        <svg class="gauge" id="gauge" viewBox="-14 -12 268 144" role="img" aria-labelledby="scoreText">
+          <g id="ticks"></g>
+          <path class="g-track" d="M20 120 A100 100 0 0 1 220 120"/>
+          <g id="segs"></g>
+          <g id="needle" class="needle"><line x1="120" y1="120" x2="120" y2="34"/><circle cx="120" cy="120" r="6"/></g>
+        </svg>
+        <div class="gauge-read">
+          <span class="score-num mono" id="scoreNum" aria-hidden="true">0</span><span class="score-of mono" aria-hidden="true">/100</span>
+          <p class="sr-only" id="scoreText" aria-live="polite">Fit score 68 out of 100</p>
+        </div>
+      </div>
+      <p class="verdict" id="verdict">Decent fit. <strong>3 must-haves missing</strong>, fix those before applying.</p>
+      <p class="muted small">Sum of the four parts on the right. Hover or focus a row to see its slice.</p>
+    </div>
+
+    <div class="card pad breakdown-card">
+      <div class="sec-head"><h2 class="h3">How the 68 is computed</h2><span class="mono small muted">weights add to 100</span></div>
+      <ol class="breakdown" id="breakdown"></ol>
+    </div>
+  </div>
+
+  <section class="card pad" aria-labelledby="skillsH">
+    <div class="sec-head">
+      <h2 class="h3" id="skillsH">Skills</h2>
+      <p class="muted small">Drag a missing skill to a tray, or press Enter on it. Only say you have it if you've actually used it.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-col">
+        <h3 class="label-h">Matched <span class="mono">9</span></h3>
+        <ul class="chips" aria-label="Matched skills">
+          <li class="chip solid">Node.js</li><li class="chip solid">REST APIs <span class="via">via meaning</span></li><li class="chip solid">PostgreSQL</li><li class="chip solid">SQL</li><li class="chip solid">Git</li><li class="chip solid">TypeScript</li><li class="chip solid">Linux</li><li class="chip solid ghosty">Redis <span class="via">nice</span></li><li class="chip solid ghosty">CI/CD <span class="via">nice</span></li>
+        </ul>
+      </div>
+      <div class="skill-col">
+        <h3 class="label-h pen-text">Missing must-haves</h3>
+        <ul class="chips drag-home" id="homeMust" aria-label="Missing must-have skills">
+          <li><button class="chip miss" type="button" data-kind="must">Docker</button></li>
+          <li><button class="chip miss" type="button" data-kind="must">Unit testing</button></li>
+          <li><button class="chip miss" type="button" data-kind="must">AWS</button></li>
+        </ul>
+        <h3 class="label-h mt">Missing nice-to-haves</h3>
+        <ul class="chips drag-home" id="homeNice" aria-label="Missing nice-to-have skills">
+          <li><button class="chip miss soft" type="button" data-kind="nice">Kafka</button></li>
+          <li><button class="chip miss soft" type="button" data-kind="nice">GraphQL</button></li>
+          <li><button class="chip miss soft" type="button" data-kind="nice">System design</button></li>
+        </ul>
+      </div>
+      <div class="trays">
+        <div class="tray" id="trayHave" data-zone="have">
+          <p class="tray-h">I have used this <span class="muted">· add to Skills</span></p>
+          <ul class="chips tray-list" aria-label="Skills you will add to your resume"></ul>
+          <p class="tray-empty">Drop here</p>
+        </div>
+        <div class="tray" id="trayLearn" data-zone="learn">
+          <p class="tray-h">Plan to learn <span class="muted">· doesn't change score</span></p>
+          <ul class="chips tray-list" aria-label="Skills you plan to learn"></ul>
+          <p class="tray-empty">Drop here</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="report-bottom">
+    <section class="card pad" aria-labelledby="semH">
+      <div class="sec-head"><h2 class="h3" id="semH">Matched by meaning</h2><span class="mono small muted">counts at ≥ 0.75</span></div>
+      <p class="muted small">Similarity is cosine similarity between sentence embeddings, from 0 to 1. Your words don't need to be the JD's words.</p>
+      <ul class="sem" id="sem"></ul>
+    </section>
+
+    <section class="card pad" aria-labelledby="atsH">
+      <div class="sec-head"><h2 class="h3" id="atsH">ATS checks</h2><span class="mono small muted" id="atsSum">4 pass · 1 warn · 1 fail</span></div>
+      <ul class="ats" id="ats"></ul>
+    </section>
+  </div>
+</section>
+
+<!-- ============ BULLETS ============ -->
+<section class="panel" id="bullets" role="tabpanel" aria-labelledby="t-bullets" hidden>
+  <div class="page-head">
+    <div><p class="eyebrow">Backend v3 → Ledgerline <span class="demo-tag">demo</span></p><h1 class="h1">Bullet improver</h1></div>
+    <p class="progress-pill mono" id="bulletProgress">0 of 4 reviewed</p>
+  </div>
+  <div class="rule-note">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 15 5l1.5 1.5L5.5 17.5H4z"/></svg>
+    <p><strong>We never invent facts.</strong> Every rewrite only uses what's already in your resume. Boxes like <span class="ph-demo">[X%]</span> are numbers only you know. Fill them in, or the bullet stays as it was. Swipe a card right to accept, left to keep the original.</p>
+  </div>
+  <ol class="bullet-list" id="bulletList"></ol>
+</section>
+
+<!-- ============ TRACKER ============ -->
+<section class="panel" id="tracker" role="tabpanel" aria-labelledby="t-tracker" hidden>
+  <div class="page-head">
+    <div><p class="eyebrow">Applications</p><h1 class="h1">Tracker</h1></div>
+    <p class="muted small head-note">Drag a card to change its status, or use the status menu on the card.</p>
+  </div>
+  <div class="board" id="board">
+    <section class="col" data-status="saved" aria-labelledby="c-saved"><h2 class="col-h" id="c-saved">Saved <span class="mono">0</span></h2><ul class="col-list"></ul></section>
+    <section class="col" data-status="applied" aria-labelledby="c-applied"><h2 class="col-h" id="c-applied">Applied <span class="mono">0</span></h2><ul class="col-list"></ul></section>
+    <section class="col" data-status="interview" aria-labelledby="c-interview"><h2 class="col-h" id="c-interview">Interview <span class="mono">0</span></h2><ul class="col-list"></ul></section>
+    <section class="col" data-status="offer" aria-labelledby="c-offer"><h2 class="col-h" id="c-offer">Offer <span class="mono">0</span></h2><ul class="col-list"></ul></section>
+    <section class="col" data-status="rejected" aria-labelledby="c-rejected"><h2 class="col-h" id="c-rejected">Rejected <span class="mono">0</span></h2><ul class="col-list"></ul></section>
+  </div>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section class="panel" id="compare" role="tabpanel" aria-labelledby="t-compare" hidden>
+  <div class="page-head">
+    <div><p class="eyebrow">Compare</p><h1 class="h1" id="cmpTitle">Backend v3 against 4 jobs</h1></div>
+    <div class="seg" role="radiogroup" aria-label="Compare mode" id="cmpMode">
+      <button type="button" role="radio" aria-checked="true" data-mode="jds">1 resume · many JDs</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="versions">Many versions · 1 JD</button>
+    </div>
+  </div>
+  <div class="card pad">
+    <div class="cmp-head">
+      <p class="muted small" id="cmpSub">Same resume, different jobs. Apply where the bar is longest, or close the gap first.</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="cmpSort" aria-pressed="true">Sorted by fit</button>
+    </div>
+    <ol class="cmp" id="cmpList"></ol>
+  </div>
+</section>
+
+<!-- ============ PROFILES ============ -->
+<section class="panel" id="profiles" role="tabpanel" aria-labelledby="t-profiles" hidden>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Profiles · Ananya Rao <span class="demo-tag">demo</span></p>
+      <h1 class="h1">Bring in what you've already built</h1>
+      <p class="muted small head-sub">We read public data only and never post anything. You tick what's allowed into a resume.</p>
+    </div>
+    <label class="switch"><input type="checkbox" id="rateToggle"><span class="switch-ui" aria-hidden="true"></span>Simulate GitHub rate limit</label>
+  </div>
+
+  <div class="prof-grid">
+    <div class="sources">
+      <form class="card src" data-src="github" novalidate>
+        <div class="src-head"><span class="src-badge mono" aria-hidden="true">GH</span><h2 class="h3">GitHub</h2><span class="src-status pill" data-status></span></div>
+        <div class="field">
+          <label for="in-github">GitHub username</label>
+          <div class="affix"><span class="mono" aria-hidden="true">github.com/</span><input id="in-github" name="handle" autocomplete="off" spellcheck="false" value="ananya-rao-demo" aria-describedby="err-github"></div>
+          <p class="err" id="err-github" role="alert"></p>
+        </div>
+        <div class="src-foot"><button class="btn btn-sm" type="submit"><span class="btn-label">Import</span></button><span class="hint small">Try <code>ghost-user-404</code> for "not found".</span></div>
+      </form>
+
+      <form class="card src" data-src="leetcode" novalidate>
+        <div class="src-head"><span class="src-badge mono" aria-hidden="true">LC</span><h2 class="h3">LeetCode</h2><span class="src-status pill" data-status></span></div>
+        <div class="field">
+          <label for="in-leetcode">LeetCode username</label>
+          <div class="affix"><span class="mono" aria-hidden="true">leetcode.com/u/</span><input id="in-leetcode" name="handle" autocomplete="off" spellcheck="false" value="ananya_r_demo" aria-describedby="err-leetcode"></div>
+          <p class="err" id="err-leetcode" role="alert"></p>
+        </div>
+        <div class="src-foot"><button class="btn btn-sm" type="submit"><span class="btn-label">Import</span></button></div>
+      </form>
+
+      <form class="card src" data-src="cp" novalidate>
+        <div class="src-head"><span class="src-badge mono" aria-hidden="true">CP</span><h2 class="h3">Codeforces or CodeChef</h2><span class="src-status pill" data-status></span></div>
+        <div class="field-row">
+          <div class="field"><label for="cp-site">Site</label><select id="cp-site"><option>Codeforces</option><option>CodeChef</option></select></div>
+          <div class="field grow"><label for="in-cp">Handle</label><input id="in-cp" name="handle" autocomplete="off" spellcheck="false" placeholder="ananya_r" aria-describedby="err-cp"></div>
+        </div>
+        <p class="err" id="err-cp" role="alert"></p>
+        <div class="src-foot"><button class="btn btn-sm" type="submit"><span class="btn-label">Import</span></button></div>
+      </form>
+
+      <form class="card src" data-src="portfolio" novalidate>
+        <div class="src-head"><span class="src-badge mono" aria-hidden="true">WEB</span><h2 class="h3">Portfolio site</h2><span class="src-status pill" data-status></span></div>
+        <div class="field">
+          <label for="in-portfolio">Portfolio URL</label>
+          <input id="in-portfolio" name="handle" type="url" inputmode="url" autocomplete="url" placeholder="https://ananyarao.demo" aria-describedby="err-portfolio">
+          <p class="err" id="err-portfolio" role="alert"></p>
+        </div>
+        <div class="src-foot"><button class="btn btn-sm" type="submit"><span class="btn-label">Import</span></button></div>
+      </form>
+
+      <form class="card src" data-src="linkedin" novalidate>
+        <div class="src-head"><span class="src-badge mono" aria-hidden="true">IN</span><h2 class="h3">LinkedIn, via PDF</h2><span class="src-status pill" data-status></span></div>
+        <p class="small muted">LinkedIn has no public API for this and doesn't allow scraping, so we use the PDF LinkedIn makes for you. It takes 20 seconds:</p>
+        <ol class="howto">
+          <li><span class="mono">1</span><span>Open your LinkedIn profile.</span></li>
+          <li><span class="mono">2</span><span>Tap <strong>More</strong> (or <strong>Resources</strong> on desktop).</span></li>
+          <li><span class="mono">3</span><span>Choose <strong>Save to PDF</strong>, then upload it here.</span></li>
+        </ol>
+        <label class="drop drop-sm" for="in-linkedin">
+          <input type="file" id="in-linkedin" accept=".pdf,application/pdf" class="sr-only" aria-describedby="err-linkedin">
+          <span class="drop-title" data-drop-title>Upload LinkedIn PDF, or <u>choose a file</u></span>
+        </label>
+        <p class="err" id="err-linkedin" role="alert"></p>
+        <div class="src-foot"><button class="link small" type="button" id="demoLinkedin">Use the demo LinkedIn PDF</button></div>
+      </form>
+    </div>
+
+    <section class="card pad found" aria-labelledby="foundH">
+      <div class="sec-head"><h2 class="h3" id="foundH">What we found</h2><span class="mono small muted" id="foundCount"></span></div>
+      <p class="muted small">Ticked items can go into a resume. Each one keeps a tag showing where it came from. Items you untick stay out.</p>
+      <div id="found" aria-live="polite"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ============ RESUME BUILDER ============ -->
+<section class="panel" id="builder" role="tabpanel" aria-labelledby="t-builder" hidden>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Resume builder</p>
+      <h1 class="h1">Which kind of company are you aiming for?</h1>
+      <p class="muted small head-sub">Each track reads resumes differently. Pick one and we'll reorder your real content to fit it. We never add anything you haven't given us.</p>
+    </div>
+  </div>
+  <div class="tracks" role="radiogroup" aria-label="Target company track" id="tracks"></div>
+
+  <div class="build-grid">
+    <div class="sheet-wrap">
+      <article class="paper build-sheet" id="buildSheet" aria-label="Generated resume preview (demo)"></article>
+      <p class="cap">Single column, standard headings, no tables or icons. Grey tags in the margin show where each line came from and aren't printed.</p>
+    </div>
+    <aside class="card pad build-side" aria-labelledby="bsH">
+      <h2 class="h3" id="bsH">Before you download</h2>
+      <dl class="build-stats" id="buildStats"></dl>
+      <div class="gap-note" id="gapNote" hidden></div>
+      <div class="build-actions">
+        <button class="btn btn-block" type="button" id="bDownload"><span class="btn-label">Download PDF</span></button>
+        <button class="btn btn-ghost btn-block" type="button" id="bSave"><span class="btn-label">Save as new resume version</span></button>
+        <button class="btn btn-ghost btn-block" type="button" data-goto="new">Run match against a JD</button>
+      </div>
+      <h3 class="label-h mt">Sources</h3>
+      <ul class="src-legend" id="srcLegend"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ OPENINGS ============ -->
+<section class="panel" id="openings" role="tabpanel" aria-labelledby="t-openings" hidden>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Openings</p>
+      <h1 class="h1">Open roles that fit your track</h1>
+    </div>
+    <label class="switch"><input type="checkbox" id="quotaToggle"><span class="switch-ui" aria-hidden="true"></span>Simulate search quota reached</label>
+  </div>
+
+  <form class="card filters" id="filters" aria-label="Filter openings">
+    <div class="field"><label for="f-track">Track</label><select id="f-track"></select></div>
+    <div class="field"><span class="flabel" id="f-type-l">Role type</span>
+      <div class="seg" role="radiogroup" aria-labelledby="f-type-l" id="f-type">
+        <button type="button" role="radio" aria-checked="true" data-mode="intern">Internship</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="full">Full-time</button>
+      </div>
+    </div>
+    <div class="field"><label for="f-loc">Location</label>
+      <select id="f-loc"><option value="any">Anywhere in India</option><option value="remote">Remote only</option><option value="bengaluru">Bengaluru</option><option value="hyderabad">Hyderabad</option><option value="pune">Pune</option><option value="mumbai">Mumbai</option><option value="chennai">Chennai</option><option value="delhi">Delhi NCR</option></select></div>
+    <div class="field"><label for="f-days">Posted within</label>
+      <select id="f-days"><option value="1">24 hours</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div>
+  </form>
+
+  <p class="honest small"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 15 5l1.5 1.5L5.5 17.5H4z"/></svg><span><strong>A snapshot, not every opening.</strong> We search Google and public job boards (Greenhouse, Lever), then open every link and drop dead or closed ones before showing them. Fit uses your best resume version, <span class="mono">Backend v3</span>.</span></p>
+
+  <div id="openOut" aria-live="polite"></div>
+</section>
+
+<!-- ============ TOKENS ============ -->
+<section class="panel" id="tokens" role="tabpanel" aria-labelledby="t-tokens" hidden>
+  <div class="page-head"><div><p class="eyebrow">Design system</p><h1 class="h1">Margin Notes · tokens</h1></div></div>
+  <div class="tok-grid">
+    <section class="card pad" aria-labelledby="tkPal">
+      <h2 class="h3" id="tkPal">Palette <span class="muted small">· one neutral (paper and ink), one accent (pen)</span></h2>
+      <div class="swatches" id="swatches"></div>
+      <p class="muted small">Pen is only for things that need your attention: missing skills, failed checks, placeholders, destructive actions, focus. Everything you already have is in ink.</p>
+    </section>
+    <section class="card pad" aria-labelledby="tkType">
+      <h2 class="h3" id="tkType">Type · IBM Plex Sans + Plex Mono for numbers</h2>
+      <ul class="type-scale" id="typeScale"></ul>
+    </section>
+    <section class="card pad" aria-labelledby="tkSpace">
+      <h2 class="h3" id="tkSpace">Spacing · 4px base</h2>
+      <ul class="space-scale" id="spaceScale"></ul>
+      <h2 class="h3 mt">Radius</h2>
+      <div class="radii"><div class="rad" style="border-radius:var(--r-sm)"><span class="mono">4px</span><small>chips, inputs</small></div><div class="rad" style="border-radius:var(--r)"><span class="mono">8px</span><small>cards, buttons</small></div><div class="rad" style="border-radius:999px"><span class="mono">pill</span><small>status only</small></div></div>
+    </section>
+    <section class="card pad" aria-labelledby="tkMotion">
+      <h2 class="h3" id="tkMotion">Motion</h2>
+      <p class="muted small">CSS feedback stays under 200ms. Physical things use springs (stiffness k, damping c). With reduced motion on, everything jumps straight to its end state.</p>
+      <ul class="motion-list" id="motionList"></ul>
+    </section>
+  </div>
+</section>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+<script src="app.js"></script>
+</body>
+</html>
