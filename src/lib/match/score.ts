@@ -10,11 +10,12 @@ export type PartKey = keyof typeof WEIGHTS;
 export const NICE_WEIGHT = 0.5;
 
 /**
- * Embedding similarity is mapped onto 0..1: at or below LOW means unrelated, at or above HIGH means
- * a clear match. Calibrated on gemini-embedding-001 (768 dims), where unrelated resume lines sit
- * around 0.55 and paraphrases ("REST APIs" / "built backend endpoints") land above 0.70.
+ * Embedding similarity (gemini-embedding-001, 768 dims, SEMANTIC_SIMILARITY) is mapped onto 0..1.
+ * Measured on real resume lines: unrelated pairs sit around 0.74-0.78 and clear matches above 0.86
+ * ("Write SQL queries on PostgreSQL" vs "writing PostgreSQL queries" = 0.89). So LOW maps to 0,
+ * HIGH maps to 1. A skill counts "by meaning" only at SKILL_MATCH or above and with a related term.
  */
-export const SIMILARITY = { low: 0.55, high: 0.8, skillMatch: 0.7 } as const;
+export const SIMILARITY = { low: 0.77, high: 0.89, skillMatch: 0.82 } as const;
 
 export const STANDARD_SECTIONS = ["Contact", "Education", "Experience", "Projects", "Skills"] as const;
 

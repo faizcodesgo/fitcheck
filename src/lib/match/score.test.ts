@@ -12,7 +12,7 @@ const base: ScoreInputs = {
   niceTotal: 5,
   keywordsHit: 12,
   keywordsTotal: 20,
-  responsibilitySims: [0.8, 0.55, 0.675],
+  responsibilitySims: [SIMILARITY.high, SIMILARITY.low, (SIMILARITY.low + SIMILARITY.high) / 2],
   sectionsFound: 4,
 };
 
@@ -29,7 +29,7 @@ describe("scoreParts", () => {
     expect(skills!.formula).toBe("(7 must + 0.5 × 2 nice) ÷ (10 + 0.5 × 5) = 64.0% × 40");
     expect(keywords!.pct).toBeCloseTo(0.6);
     expect(keywords!.points).toBe(15);
-    // relevance: 0.8 -> 1, 0.55 -> 0, 0.675 -> 0.5; average 0.5
+    // relevance: high -> 1, low -> 0, midpoint -> 0.5; average 0.5
     expect(experience!.pct).toBeCloseTo(0.5);
     expect(experience!.points).toBe(12.5);
     expect(sections!.points).toBe(8);
@@ -120,11 +120,39 @@ describe("buildReport", () => {
   });
 });
 
+describe("two-key 'by meaning' rule", () => {
+  const parsed = parseResumeSections(DEMO_RESUME_TEXT);
+  const job = normaliseJob(
+    { company: null, role: null, mustHave: ["REST APIs", "Kubernetes"], niceToHave: [], experienceLevel: "internship", minYears: null, responsibilities: [], keywords: [] },
+    "REST APIs Kubernetes",
+  );
+  const endpoints = "Worked on building backend endpoints in Node.js and Express";
+  const docker = "Helped with deploying the service using Docker on a shared Linux server.";
+  const resumeText = [endpoints, docker].join("\n");
+
+  it("credits REST from 'built backend endpoints' but not Kubernetes from a Docker line, at the same similarity", () => {
+    const report = buildReport(job, resumeText, parsed, {
+      method: "embeddings",
+      must: [{ text: endpoints, similarity: 0.86 }, { text: docker, similarity: 0.86 }],
+      nice: [],
+      responsibilities: [],
+    });
+    expect(report.matched).toEqual([expect.objectContaining({ key: "rest", via: "meaning", term: "endpoints" })]);
+    expect(report.missingMust.map((s) => s.key)).toEqual(["kubernetes"]);
+    expect(report.semantic.find((p) => p.requirement === "Kubernetes")).toMatchObject({ matched: false, note: expect.stringMatching(/not counted/) });
+  });
+
+  it("does not credit a related term when the line isn't semantically close", () => {
+    const report = buildReport(job, resumeText, parsed, { method: "embeddings", must: [{ text: endpoints, similarity: 0.7 }, null], nice: [], responsibilities: [] });
+    expect(report.matched).toEqual([]);
+  });
+});
+
 describe("wordOverlapBest", () => {
   it("picks the line sharing the most content words", () => {
     const best = wordOverlapBest("Write SQL queries on PostgreSQL", ["Made a Discord bot", "Wrote PostgreSQL queries for the dashboard"]);
     expect(best?.text).toBe("Wrote PostgreSQL queries for the dashboard");
-    expect(best!.similarity).toBeGreaterThan(0.6);
+    expect(best!.similarity).toBeGreaterThan(SIMILARITY.low);
   });
 
   it("returns null when there is nothing to compare", () => {

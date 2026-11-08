@@ -3,6 +3,7 @@ import { scanTerms } from "@/lib/jd/normalise";
 import { sectionOf } from "@/lib/resume/sections";
 import type { ParsedResume } from "@/lib/resume/types";
 import { findSkills, resumeHasSkill, textMentions } from "@/lib/skills/normalise";
+import { relatedTermIn } from "@/lib/skills/related";
 import { scoreParts, SIMILARITY, totalScore, verdict, type ScoreInputs, type ScorePart } from "./score";
 
 export interface BestLine {
@@ -22,6 +23,8 @@ export interface SkillResult extends SkillRef {
   via: "listed" | "meaning";
   evidence?: string;
   similarity?: number;
+  /** The related word in the evidence line that confirmed the match, e.g. "endpoints" for REST. */
+  term?: string;
 }
 
 export interface SemanticPair {
@@ -30,6 +33,8 @@ export interface SemanticPair {
   evidence: string;
   similarity: number;
   matched: boolean;
+  /** Why a close-looking skill pair still wasn't counted. */
+  note?: string;
 }
 
 export interface MatchReport {
@@ -78,7 +83,8 @@ function classifySkills(refs: readonly SkillRef[], best: readonly (BestLine | nu
       return;
     }
     const b = best[i];
-    if (b && b.similarity >= SIMILARITY.skillMatch) matched.push({ ...ref, via: "meaning", evidence: b.text, similarity: b.similarity });
+    const term = b && b.similarity >= SIMILARITY.skillMatch ? relatedTermIn(ref.key, b.text) : null;
+    if (b && term) matched.push({ ...ref, via: "meaning", evidence: b.text, similarity: b.similarity, term });
     else missing.push(ref);
   });
   return { matched, missing };
@@ -90,7 +96,17 @@ function semanticPairs(job: ExtractedJob, sem: SemanticInput, listed: Set<string
     refs.forEach((r, i) => {
       const b = best[i];
       // A skill the resume names outright needs no "by meaning" explanation.
-      if (b && !listed.has(r.key)) pairs.push({ requirement: r.label, kind, evidence: b.text, similarity: b.similarity, matched: b.similarity >= SIMILARITY.skillMatch });
+      if (!b || listed.has(r.key)) return;
+      const close = b.similarity >= SIMILARITY.skillMatch;
+      const term = close ? relatedTermIn(r.key, b.text) : null;
+      pairs.push({
+        requirement: r.label,
+        kind,
+        evidence: b.text,
+        similarity: b.similarity,
+        matched: Boolean(term),
+        note: term ? `confirmed by "${term}"` : close ? "close in meaning, but no related term in the line, so not counted" : undefined,
+      });
     });
   add(job.mustHave, sem.must, "must");
   add(job.niceToHave, sem.nice, "nice");
@@ -170,8 +186,9 @@ function contentWords(text: string): Set<string> {
 }
 
 /**
- * Fallback similarity when embeddings are unavailable: Dice overlap of content words, stretched onto
- * the embedding scale so the same thresholds apply. Only catches shared words, never paraphrases.
+ * Fallback similarity when embeddings are unavailable: Dice overlap of content words, placed on the
+ * embedding scale (no overlap = LOW, half the words shared = HIGH) so the same thresholds apply.
+ * Only catches shared words, never paraphrases.
  */
 export function wordOverlapBest(requirement: string, lines: readonly string[]): BestLine | null {
   const req = contentWords(requirement);
@@ -182,7 +199,7 @@ export function wordOverlapBest(requirement: string, lines: readonly string[]): 
     let shared = 0;
     for (const w of req) if (words.has(w)) shared++;
     const dice = (2 * shared) / (req.size + words.size || 1);
-    const similarity = Math.round((0.5 + dice * 0.5) * 1000) / 1000;
+    const similarity = Math.round(Math.min(1, SIMILARITY.low + dice * 2 * (SIMILARITY.high - SIMILARITY.low)) * 1000) / 1000;
     if (!best || similarity > best.similarity) best = { text: line, similarity };
   }
   return best;
