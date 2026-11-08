@@ -54,6 +54,16 @@ describe("openings filters", () => {
 
   it("drops non-engineering roles", () => {
     expect(matchesRoleType(op("Account Executive Intern", "India"), "internship")).toBe(false);
+    expect(matchesRoleType(op("Product Management Intern", "India"), "internship")).toBe(false);
+    expect(matchesRoleType(op("Payments F&S Specialist", "India"), "fulltime")).toBe(false);
+    expect(matchesRoleType(op("Strategy and Analytics Business Partner", "India"), "fulltime")).toBe(false);
+    expect(matchesRoleType(op("Industrial Trainee", "India"), "internship")).toBe(false);
+  });
+
+  it("keeps technical roles", () => {
+    expect(matchesRoleType(op("AI Researcher Intern", "India"), "internship")).toBe(true);
+    expect(matchesRoleType(op("Design Verification Intern", "India"), "internship")).toBe(true);
+    expect(matchesRoleType(op("Software Engineer, Backend", "India"), "fulltime")).toBe(true);
   });
 });
 
