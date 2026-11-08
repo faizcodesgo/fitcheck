@@ -1,0 +1,266 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+enum ResumeOrigin {
+  UPLOAD
+  BUILDER
+  REVISION
+}
+
+enum FileKind {
+  PDF
+  DOCX
+  GENERATED
+}
+
+/// Where a resume line or chunk came from. Used for the no-fabrication source tags.
+enum ChunkSection {
+  CONTACT
+  SUMMARY
+  EDUCATION
+  EXPERIENCE
+  PROJECTS
+  SKILLS
+  ACHIEVEMENTS
+  CERTIFICATIONS
+  OTHER
+}
+
+enum RequirementKind {
+  MUST
+  NICE
+  RESPONSIBILITY
+}
+
+enum ApplicationStatus {
+  SAVED
+  APPLIED
+  INTERVIEW
+  OFFER
+  REJECTED
+}
+
+enum SuggestionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ProfileKind {
+  GITHUB
+  LEETCODE
+  CODEFORCES
+  PORTFOLIO
+  LINKEDIN_PDF
+}
+
+enum UsageEventType {
+  SIGNUP
+  LOGIN
+  RESUME_UPLOAD
+  JOB_ADDED
+  MATCH_RUN
+  BULLETS_SUGGESTED
+  BULLET_ACCEPTED
+  PROFILE_IMPORT
+  RESUME_BUILT
+  OPENINGS_SEARCH
+  OPENING_SAVED
+  COMPARE_RUN
+  DELETE_DATA
+  DELETE_ACCOUNT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  isDemo       Boolean  @default(false)
+  /// Last track chosen in the builder; also the default for openings.
+  targetTrack  String?
+  createdAt    DateTime @default(now())
+
+  resumes     Resume[]
+  jobs        Job[]
+  matches     Match[]
+  profiles    ProfileSource[]
+  searches    OpeningSearch[]
+  usageEvents UsageEvent[]
+}
+
+model Resume {
+  id        String       @id @default(cuid())
+  userId    String
+  label     String
+  origin    ResumeOrigin @default(UPLOAD)
+  fileName  String?
+  fileKind  FileKind
+  /// Extracted plain text, the input to every check.
+  rawText   String
+  /// ParsedResume JSON: contact, sections with lines and their sources.
+  parsed    Json
+  /// AtsReport JSON from the deterministic checks.
+  ats       Json
+  /// Track id when built in the builder.
+  track     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks      ResumeChunk[]
+  matches     Match[]
+  suggestions BulletSuggestion[]
+  jobs        Job[]
+
+  @@unique([userId, label])
+  @@index([userId, createdAt])
+}
+
+model ResumeChunk {
+  id        String                       @id @default(cuid())
+  resumeId  String
+  section   ChunkSection
+  position  Int
+  text      String
+  embedding Unsupported("vector(768)")?
+
+  resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@unique([resumeId, position])
+  @@index([resumeId])
+}
+
+model Job {
+  id         String            @id @default(cuid())
+  userId     String
+  company    String
+  role       String
+  sourceUrl  String?
+  rawText    String
+  /// ExtractedJob JSON (zod-validated): skills, nice-to-haves, level, responsibilities, keywords.
+  extracted  Json
+  /// "ai" when Gemini extracted it, "rules" when the offline fallback did.
+  extractor  String
+  status     ApplicationStatus @default(SAVED)
+  appliedAt  DateTime?
+  notes      String?
+  /// The resume version this application uses; its match gives the tracker score.
+  resumeId   String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume       Resume?          @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  requirements JobRequirement[]
+  matches      Match[]
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+}
+
+model JobRequirement {
+  id        String                       @id @default(cuid())
+  jobId     String
+  kind      RequirementKind
+  position  Int
+  text      String
+  embedding Unsupported("vector(768)")?
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, kind, position])
+  @@index([jobId])
+}
+
+model Match {
+  id        String   @id @default(cuid())
+  userId    String
+  resumeId  String
+  jobId     String
+  score     Int
+  /// MatchReport JSON: parts with formulas, skill lists, semantic pairs.
+  report    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume      Resume             @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  job         Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  suggestions BulletSuggestion[]
+
+  @@unique([resumeId, jobId])
+  @@index([userId, updatedAt])
+}
+
+model BulletSuggestion {
+  id        String           @id @default(cuid())
+  resumeId  String
+  matchId   String?
+  /// Index into the resume's chunk positions, so a rewrite replaces the right line.
+  position  Int
+  original  String
+  rewrite   String
+  why       String
+  status    SuggestionStatus @default(PENDING)
+  /// Rewrite with placeholders filled by the student.
+  finalText String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  match  Match? @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([resumeId, matchId, position])
+  @@index([resumeId])
+}
+
+model ProfileSource {
+  id        String      @id @default(cuid())
+  userId    String
+  kind      ProfileKind
+  handle    String
+  /// ProfileItem[] JSON; each item has a stable id, text, facts and an include flag.
+  items     Json
+  fetchedAt DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind])
+}
+
+model OpeningSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  /// Normalised filter key, so the same search within the cache window is served from here.
+  queryKey  String
+  results   Json
+  usedWeb   Boolean
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, queryKey, createdAt])
+  @@index([userId, createdAt])
+}
+
+/// Privacy-respecting counters: event type and time only, never resume content.
+model UsageEvent {
+  id        String         @id @default(cuid())
+  type      UsageEventType
+  userId    String?
+  createdAt DateTime       @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([type, createdAt])
+  @@index([userId, type, createdAt])
+}
